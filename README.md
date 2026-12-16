@@ -24,6 +24,15 @@
 
 也就是说 —— **你什么都不用做，它每天都会自己长出新的一页。**
 
+除了新闻简报，每天还会自动存档两份报纸（放在独立目录）：
+
+| 报纸 | 内容 | 目录 | 格式 |
+| :--- | :--- | :--- | :--- |
+| 人民日报 | 当天前 4 版要闻 | [`newspapers/people-daily/`](newspapers/people-daily/) | 官方 PDF |
+| 第一财经 | 当天全部版面（12 版左右） | [`newspapers/yicai/`](newspapers/yicai/) | 官方高清版面图 |
+
+每天按日期建子目录（如 `2026-12-16/`），文件已存在会自动跳过，重复运行不会产生重复文件。报纸内容来自各报官方数字报站点，仅供个人学习研究使用。
+
 <!-- BRIEF-LIST:START -->
 
 ### 最近更新（共 2 期）
@@ -48,9 +57,12 @@
 ```
 .
 ├── .github/workflows/daily-brief.yml  # 定时任务
-├── scripts/fetch_news.py              # 零依赖采集脚本
+├── scripts/fetch_news.py              # 新闻简报脚本
+├── scripts/fetch_newspapers.py        # 报纸存档脚本
 ├── news/YYYY-MM-DD.md                 # 每日简报
-├── INDEX.md                           # 完整索引
+├── newspapers/people-daily/           # 人民日报 PDF（按日期分目录）
+├── newspapers/yicai/                  # 第一财经版面图（按日期分目录）
+├── INDEX.md                           # 简报索引
 └── README.md                          # 本页（列表自动更新）
 ```
 

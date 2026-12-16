@@ -31,6 +31,9 @@ jobs:
       - name: Generate today's brief
         run: python scripts/fetch_news.py
 
+      - name: Archive today's newspapers
+        run: python scripts/fetch_newspapers.py
+
       - name: Commit and push
         run: |
           git config user.name "forexample2"
