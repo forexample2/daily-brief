@@ -318,15 +318,22 @@ def update_readme() -> None:
         README.write_text(text.rstrip() + "\n\n" + block + "\n", encoding="utf-8")
 
 
-def main() -> None:
+def main(skip_if_exists: bool = False) -> None:
     now = dt.datetime.now(TZ)
     today = now.date()
     NEWS_DIR.mkdir(parents=True, exist_ok=True)
 
+    day_file = NEWS_DIR / f"{today.isoformat()}.md"
+
+    # 兜底跑自检：若当天简报已存在且非占位内容，则跳过，避免重复抓取与无效提交
+    if skip_if_exists and day_file.exists():
+        existing = day_file.read_text(encoding="utf-8")
+        if "采集器暂时不可用" not in existing:
+            print(f"SKIP: {today.isoformat()} already exists, nothing to do.")
+            return
+
     sections = collect()
-    (NEWS_DIR / f"{today.isoformat()}.md").write_text(
-        render_day(today, sections), encoding="utf-8"
-    )
+    day_file.write_text(render_day(today, sections), encoding="utf-8")
     update_index()
     update_readme()
 
@@ -335,8 +342,12 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+
+    # 传入 --backfill 表示兜底跑：当天简报已存在则跳过
+    backfill = "--backfill" in sys.argv
     try:
-        main()
+        main(skip_if_exists=backfill)
     except Exception as exc:  # noqa: BLE001 - 保证工作流永远 green
         print(f"WARN: generator failed, wrote fallback note. reason={exc}")
         today = dt.datetime.now(TZ).date()
