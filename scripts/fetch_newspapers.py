@@ -118,9 +118,25 @@ def yicai(today: dt.date) -> int:
     return saved
 
 
-def main() -> None:
+def already_archived(today: dt.date) -> bool:
+    """判断当天两份报纸是否均已完整存档。"""
+    pd_dir = BASE / "people-daily" / today.isoformat()
+    yc_dir = BASE / "yicai" / today.isoformat()
+    return (
+        pd_dir.exists()
+        and any(pd_dir.glob("*.pdf"))
+        and yc_dir.exists()
+        and any(yc_dir.glob("*.jpg"))
+    )
+
+
+def main(skip_if_archived: bool = False) -> None:
     today = dt.datetime.now(TZ).date()
     BASE.mkdir(parents=True, exist_ok=True)
+
+    if skip_if_archived and already_archived(today):
+        print(f"SKIP: {today.isoformat()} newspapers already archived, nothing to do.")
+        return
 
     for label, fn in (("People's Daily", people_daily), ("Yicai", yicai)):
         try:
@@ -130,7 +146,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+
     try:
-        main()
+        main(skip_if_archived="--backfill" in sys.argv)
     except Exception as exc:  # noqa: BLE001 - 保证工作流永远 green
         print(f"WARN: unexpected error: {exc}")
